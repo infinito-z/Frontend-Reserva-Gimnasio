@@ -21,18 +21,14 @@ El cliente HTTP usa la variable de entorno:
 
 - `VITE_API_BASE_URL`
 
-Si no la defines, el proyecto usa por defecto: `http://localhost:5000/api`.
+Si no la defines, el proyecto usa por defecto: `http://localhost:8000/api`.
+
+El backend es [Backend-Reserva-Gimnasio-Laravel](https://github.com/infinito-z/Backend-Reserva-Gimnasio-Laravel).
 
 Recomendado: crea un archivo `.env.local` en la raíz del proyecto:
 
 ```bash
-VITE_API_BASE_URL=http://localhost:5204/api
-```
-
-Si levantas el backend por HTTPS:
-
-```bash
-VITE_API_BASE_URL=https://localhost:7288/api
+VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
 ## Ejecutar en local
