@@ -30,6 +30,14 @@ const currentDate = ref(props.selectedDate || new Date());
 const selectedSchedule = ref<ClassSchedule | null>(null);
 const openGroups = ref<Record<string, boolean>>({});
 
+// Clave del día en hora local. Con toISOString() el día cambia antes de medianoche
+// en zonas detrás de UTC: en Perú, a las 19:00.
+function toLocalDateKey(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
 // Computed: días de la semana actual
 const weekDays = computed(() => {
   const startOfWeek = new Date(currentDate.value);
@@ -47,7 +55,7 @@ const schedulesByDay = computed(() => {
   const grouped: Record<string, ClassSchedule[]> = {};
   
   classStore.schedules.forEach(schedule => {
-    const dateKey = schedule.startTime.toISOString().split('T')[0];
+    const dateKey = toLocalDateKey(schedule.startTime);
     if (!grouped[dateKey]) {
       grouped[dateKey] = [];
     }
@@ -59,12 +67,12 @@ const schedulesByDay = computed(() => {
 
 // Métodos
 function getSchedulesForDate(date: Date): ClassSchedule[] {
-  const dateKey = date.toISOString().split('T')[0];
+  const dateKey = toLocalDateKey(date);
   return schedulesByDay.value[dateKey] || [];
 }
 
 function getSlotGroupsForDate(date: Date) {
-  const dateKey = date.toISOString().split('T')[0];
+  const dateKey = toLocalDateKey(date);
   const list = [...getSchedulesForDate(date)];
 
   return slotHours.map(hour => {
