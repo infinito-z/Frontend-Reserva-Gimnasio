@@ -2,13 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '../http/apiClient';
 import { setCurrentGym } from '../http/gymPath';
 import { HttpBookingRepository } from './HttpBookingRepository';
-import { HttpClassRepository } from './HttpClassRepository';
+import { HttpEnrollmentRepository } from './HttpEnrollmentRepository';
 import { HttpScheduleRepository } from './HttpScheduleRepository';
 import { HttpSpaceRepository } from './HttpSpaceRepository';
 
 const tomorrow = new Date(Date.now() + 86_400_000);
 const later = new Date(tomorrow.getTime() + 3_600_000);
-const item = { id: 'b1', spaceId: 's1', status: 'CONFIRMED', type: 'GymArea' };
+const item = {
+    id: 's1', name: 'Sala', description: '', capacity: 5, type: 'GymArea', isActive: true,
+    session: {}, sessions: [], enrollments: [], spaces: [], occupied: [],
+};
 
 const requests: Record<string, () => Promise<unknown>> = {
     'listar espacios': () => new HttpSpaceRepository().getAll(),
@@ -16,12 +19,11 @@ const requests: Record<string, () => Promise<unknown>> = {
     'crear espacio': () => new HttpSpaceRepository().create({ name: 'A', description: '', capacity: 1, type: 3 }),
     'eliminar espacio': () => new HttpSpaceRepository().delete('s1'),
     'espacios disponibles': () => new HttpSpaceRepository().getAvailable({ startDate: tomorrow, endDate: later }),
-    'listar clases': () => new HttpClassRepository().getAll(),
-    'consultar clase': () => new HttpClassRepository().getById('s1'),
-    'horarios': () => new HttpScheduleRepository().getAvailableSchedules({ startDate: tomorrow, endDate: tomorrow }),
-    'consultar horario': () => new HttpScheduleRepository().getById('s1'),
-    'crear reserva': () => new HttpBookingRepository().create({ scheduleId: 's1' }, tomorrow, later),
-    'consultar reserva': () => new HttpBookingRepository().getById('b1'),
+    'calendario': () => new HttpScheduleRepository().get('2027-03-01', '2027-03-07'),
+    'inscribirse': () => new HttpEnrollmentRepository().enroll('c1'),
+    'inscripciones propias': () => new HttpEnrollmentRepository().getMine(),
+    'cancelar inscripción': () => new HttpEnrollmentRepository().cancel('e1'),
+    'crear reserva': () => new HttpBookingRepository().create({ space: item, startTime: tomorrow, endTime: later }, ''),
     'reservas propias': () => new HttpBookingRepository().getMine(),
     'cancelar reserva': () => new HttpBookingRepository().cancel('b1'),
 };
@@ -52,7 +54,7 @@ describe('peticiones por gimnasio', () => {
         await request();
 
         expect(urls.length).toBeGreaterThan(0);
-        for (const url of urls) expect(url).toMatch(/^\/gyms\/central\/(spaces|bookings)/);
+        for (const url of urls) expect(url).toMatch(/^\/gyms\/central\/(spaces|bookings|schedule|sessions|enrollments)/);
     });
 
     it.each(Object.entries(requests))('%s falla sin gimnasio', async (_name, request) => {

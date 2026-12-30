@@ -45,48 +45,67 @@ export interface Invitation {
     expiresAt: string;
 }
 
-/**
- * Modelo de dominio: Clase de Gimnasio
- * Representa una clase/actividad ofrecida por el gimnasio
- */
-export interface GymClass {
+export type Difficulty = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+
+/** Una clase en una fecha concreta. */
+export interface ClassSession {
     id: string;
     name: string;
     description: string;
-    instructor: string;
-    duration: number; // en minutos
-    capacity: number;
-    difficulty: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
-    tags: string[]; // ej: ['cardio', 'strength', 'yoga']
-}
-
-/**
- * Modelo de dominio: Horario de Clase
- * Representa una instancia específica de una clase en un momento determinado
- */
-export interface ClassSchedule {
-    id: string;
-    classId: string;
-    spaceName?: string;
+    difficulty: Difficulty;
+    instructorName: string;
+    spaceId: string;
+    spaceName: string;
     startTime: Date;
     endTime: Date;
-    availableSpots: number;
-    status: 'AVAILABLE' | 'FULL' | 'CANCELLED';
+    capacity: number;
+    confirmedCount: number;
+    waitlistedCount: number;
+    cancelled: boolean;
 }
 
-/**
- * Modelo de dominio: Reserva
- * Representa una reserva hecha por un usuario para una clase específica
- */
+/** Lugar de quien entró en una clase: con cupo o en la lista de espera. */
+export interface Enrollment {
+    id: string;
+    sessionId: string;
+    status: 'CONFIRMED' | 'WAITLISTED';
+    /** 1 para quien recibe el próximo cupo. */
+    waitlistPosition: number | null;
+}
+
+export interface EnrollmentWithSession extends Enrollment {
+    session: ClassSession;
+}
+
+/** Tramo en que un espacio no está libre, por una reserva o por una clase. */
+export interface OccupiedPeriod {
+    spaceId: string;
+    startTime: Date;
+    endTime: Date;
+}
+
+/** Todo lo que muestra el calendario en un período. */
+export interface Schedule {
+    sessions: ClassSession[];
+    enrollments: Enrollment[];
+    spaces: Space[];
+    occupied: OccupiedPeriod[];
+}
+
+/** Un espacio completo en un horario, para reservarlo. */
+export interface SpaceSlot {
+    space: Space;
+    startTime: Date;
+    endTime: Date;
+}
+
+/** Reserva de un espacio completo. */
 export interface Booking {
     id: string;
-    userId: string;
-    scheduleId: string;
-    status: 'PENDING' | 'CONFIRMED' | 'CANCELLED' | 'COMPLETED';
-    startDateTime?: Date;
-    endDateTime?: Date;
-    createdAt: Date;
-    updatedAt: Date;
+    spaceName: string;
+    status: 'PENDING' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
+    startTime: Date;
+    endTime: Date;
     notes?: string;
 }
 

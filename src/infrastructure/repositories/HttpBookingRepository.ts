@@ -1,82 +1,25 @@
-/**
- * INFRASTRUCTURE LAYER - BOOKING REPOSITORY IMPLEMENTATION (AJUSTADO PARA .NET BACKEND)
- * ======================================================================================
- */
-
-import type { IBookingRepository, NewBooking } from '@domain/repositories';
-import type { Booking } from '@domain/models';
-import { apiClient, ApiError } from '../http/apiClient';
+import type { Booking, SpaceSlot } from '@domain/models';
+import type { IBookingRepository } from '@domain/repositories';
+import { apiClient } from '../http/apiClient';
 import { gymPath } from '../http/gymPath';
-import { BookingMapper, type BookingDTO, type CreateBookingDTO } from '../mappers';
+import { BookingMapper, type BookingDTO } from '../mappers';
 
 export class HttpBookingRepository implements IBookingRepository {
-    private get basePath(): string {
-        return gymPath('/bookings');
-    }
-
-    async create(
-        booking: NewBooking,
-        startDateTime?: Date,
-        endDateTime?: Date
-    ): Promise<Booking> {
-        try {
-            const spaceId = booking.scheduleId.split('|')[0];
-
-            const createDTO: CreateBookingDTO = {
-                spaceId, // scheduleId -> spaceId en el backend
-                startDateTime: (startDateTime || new Date()).toISOString(),
-                endDateTime: (endDateTime || new Date(Date.now() + 3600000)).toISOString(),
-                notes: booking.notes,
-            };
-
-            const response = await apiClient.post<BookingDTO>(this.basePath, createDTO);
-            return BookingMapper.toDomain(response.data);
-
-        } catch (error) {
-            throw error;
-        }
-    }
-
-
-    async getById(id: string): Promise<Booking | null> {
-        try {
-            const response = await apiClient.get<BookingDTO>(`${this.basePath}/${id}`);
-            return BookingMapper.toDomain(response.data);
-        } catch (error) {
-            if (error instanceof ApiError && error.statusCode === 404) {
-                return null;
-            }
-            throw error;
-        }
+    async create(slot: SpaceSlot, notes: string): Promise<void> {
+        await apiClient.post(gymPath('/bookings'), {
+            spaceId: slot.space.id,
+            startDateTime: slot.startTime.toISOString(),
+            endDateTime: slot.endTime.toISOString(),
+            notes: notes.trim() || undefined,
+        });
     }
 
     async getMine(): Promise<Booking[]> {
-        try {
-            const response = await apiClient.get<BookingDTO[]>(`${this.basePath}/mine`);
-            return BookingMapper.toDomainList(response.data);
-        } catch (error) {
-            throw error;
-        }
+        const response = await apiClient.get<BookingDTO[]>(gymPath('/bookings/mine'));
+        return response.data.map(dto => BookingMapper.toDomain(dto));
     }
 
-    async cancel(bookingId: string): Promise<Booking> {
-        try {
-            // El backend usa DELETE para cancelar
-            await apiClient.delete(`${this.basePath}/${bookingId}`);
-            // Devolver la reserva actualizada
-            const updated = await this.getById(bookingId);
-            return updated!;
-        } catch (error) {
-            throw error;
-        }
-    }
-
-    async update(id: string, booking: Partial<Booking>): Promise<Booking> {
-        try {
-            const response = await apiClient.put<BookingDTO>(`${this.basePath}/${id}`, booking);
-            return BookingMapper.toDomain(response.data);
-        } catch (error) {
-            throw error;
-        }
+    async cancel(id: string): Promise<void> {
+        await apiClient.delete(gymPath(`/bookings/${id}`));
     }
 }

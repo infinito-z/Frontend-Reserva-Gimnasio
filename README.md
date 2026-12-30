@@ -50,6 +50,15 @@ Hay que entrar con una cuenta. El README del backend lista las de ejemplo, una p
 
 Los repositorios HTTP arman sus rutas con `gymPath()`, que usa el gimnasio de la dirección.
 
+## Calendario
+
+La semana completa llega en una petición, `GET /schedule`: clases, inscripciones propias, espacios y cuándo están ocupados. `scheduleStore` la guarda y la usan dos vistas:
+
+- **Clases:** inscribirse, unirse a la lista de espera o cancelar.
+- **Reservar un espacio:** el espacio completo, por una hora.
+
+Las fechas se muestran en la zona horaria del gimnasio, no en la del navegador. Usa siempre `presentation/utils/gymTime.ts` para darles formato.
+
 ## Scripts disponibles
 
 - `npm run dev` — desarrollo (hot reload)

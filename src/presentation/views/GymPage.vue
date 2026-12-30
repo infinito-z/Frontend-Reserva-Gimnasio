@@ -70,5 +70,5 @@ watchEffect(() => {
     <AccountBar class="mt-6 !justify-center" :gym="membership.slug" />
   </MessagePage>
 
-  <HomePage v-else :membership="membership" />
+  <HomePage v-else-if="gymStore.gym" :key="gymStore.gym.slug" :membership="membership" :time-zone="gymStore.gym.timezone" />
 </template>

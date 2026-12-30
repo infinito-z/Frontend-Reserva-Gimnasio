@@ -1,81 +1,73 @@
-/**
- * INFRASTRUCTURE LAYER - DATA MAPPERS (ACTUALIZADO PARA BACKEND .NET)
- * ====================================================================
- * Los MAPPERS convierten entre DTOs del backend .NET y modelos del dominio.
- */
+/** Convierten las respuestas de la API en modelos del dominio. */
 
-import type { Booking, ClassSchedule, GymClass, Space } from '@domain/models';
+import type { Booking, ClassSession, Difficulty, Enrollment, EnrollmentWithSession, Schedule, Space } from '@domain/models';
 
-/**
- * DTO del backend .NET para una reserva
- */
 export interface BookingDTO {
     id: string;
     spaceId: string;
-    spaceName?: string;
-    userId: string;
+    spaceName: string;
     startDateTime: string;
     endDateTime: string;
-    status: string;
-    notes?: string;
-    createdAt: string;
+    status: Booking['status'];
+    notes: string | null;
 }
 
-/**
- * DTO para crear una reserva (payload al backend)
- */
-export interface CreateBookingDTO {
-    spaceId: string;
-    startDateTime: string;
-    endDateTime: string;
-    notes?: string;
-}
-
-/**
- * DTO del backend .NET para un espacio
- */
 export interface SpaceDTO {
     id: string;
     name: string;
     description: string;
     capacity: number;
-    type: string; // "GYM", "POOL", "STUDIO", etc.
+    type: string;
     isActive: boolean;
 }
 
-/**
- * Mapper para Reservas (Booking)
- */
+export interface ClassSessionDTO {
+    id: string;
+    name: string;
+    description: string;
+    difficulty: Difficulty;
+    instructorName: string;
+    spaceId: string;
+    spaceName: string;
+    startDateTime: string;
+    endDateTime: string;
+    capacity: number;
+    confirmedCount: number;
+    waitlistedCount: number;
+    status: 'SCHEDULED' | 'CANCELLED';
+}
+
+export interface EnrollmentDTO {
+    id: string;
+    sessionId: string;
+    status: Enrollment['status'];
+    waitlistPosition: number | null;
+}
+
+export interface EnrollmentWithSessionDTO extends EnrollmentDTO {
+    session: ClassSessionDTO;
+}
+
+export interface ScheduleDTO {
+    sessions: ClassSessionDTO[];
+    enrollments: EnrollmentDTO[];
+    spaces: SpaceDTO[];
+    occupied: { spaceId: string; startDateTime: string; endDateTime: string }[];
+}
+
 export class BookingMapper {
-    /**
-     * Convierte un BookingDTO del backend .NET a un modelo de dominio
-     */
     static toDomain(dto: BookingDTO): Booking {
         return {
             id: dto.id,
-            userId: dto.userId,
-            scheduleId: dto.spaceId, // En el backend es "space", lo mapeamos a schedule
-            status: dto.status as Booking['status'],
-            startDateTime: new Date(dto.startDateTime),
-            endDateTime: new Date(dto.endDateTime),
-            createdAt: new Date(dto.createdAt),
-            updatedAt: new Date(dto.createdAt),
-            notes: dto.notes,
+            spaceName: dto.spaceName,
+            status: dto.status,
+            startTime: new Date(dto.startDateTime),
+            endTime: new Date(dto.endDateTime),
+            notes: dto.notes ?? undefined,
         };
-    }
-
-    /**
-     * Convierte un array de DTOs a modelos de dominio
-     */
-    static toDomainList(dtos: BookingDTO[]): Booking[] {
-        return dtos.map(dto => this.toDomain(dto));
     }
 }
 
-/**
- * Mapper para Espacios (Space -> GymClass)
- * El backend usa "Space", el frontend lo llama "GymClass"
- */
 export class SpaceMapper {
     static toSpace(dto: SpaceDTO): Space {
         return {
@@ -91,41 +83,38 @@ export class SpaceMapper {
     static toSpaceList(dtos: SpaceDTO[]): Space[] {
         return dtos.map(dto => this.toSpace(dto));
     }
+}
 
-    /**
-     * Convierte un SpaceDTO a ClassSchedule
-     * (adaptando la estructura del backend a nuestro dominio)
-     */
-    static toClassSchedule(dto: SpaceDTO, startTime: Date, endTime: Date): ClassSchedule {
+export class ScheduleMapper {
+    static toDomain(dto: ScheduleDTO): Schedule {
         return {
-            // Identificador compuesto para distinguir el mismo espacio en distintos horarios
-            id: `${dto.id}|${startTime.toISOString()}|${endTime.toISOString()}`,
-            classId: dto.id,
-            spaceName: dto.name,
-            startTime: startTime,
-            endTime: endTime,
-            availableSpots: dto.capacity,
-            status: dto.isActive ? 'AVAILABLE' : 'CANCELLED',
+            sessions: dto.sessions.map(s => this.toSession(s)),
+            enrollments: dto.enrollments.map(e => this.toEnrollment(e)),
+            spaces: SpaceMapper.toSpaceList(dto.spaces),
+            occupied: dto.occupied.map(o => ({
+                spaceId: o.spaceId,
+                startTime: new Date(o.startDateTime),
+                endTime: new Date(o.endDateTime),
+            })),
         };
     }
 
-    /**
-     * Convierte un SpaceDTO a GymClass
-     */
-    static toGymClass(dto: SpaceDTO): GymClass {
-        return {
-            id: dto.id,
-            name: dto.name,
-            description: dto.description,
-            instructor: 'Por definir', // El backend no tiene este campo
-            duration: 60, // Valor por defecto
-            capacity: dto.capacity,
-            difficulty: 'INTERMEDIATE', // Valor por defecto
-            tags: [dto.type.toLowerCase()],
-        };
+    static toEnrollmentWithSession(dto: EnrollmentWithSessionDTO): EnrollmentWithSession {
+        return { ...this.toEnrollment(dto), session: this.toSession(dto.session) };
     }
 
-    static toGymClassList(dtos: SpaceDTO[]): GymClass[] {
-        return dtos.map(dto => this.toGymClass(dto));
+    private static toEnrollment(dto: EnrollmentDTO): Enrollment {
+        return { id: dto.id, sessionId: dto.sessionId, status: dto.status, waitlistPosition: dto.waitlistPosition };
+    }
+
+    private static toSession(dto: ClassSessionDTO): ClassSession {
+        const { startDateTime, endDateTime, status, ...rest } = dto;
+
+        return {
+            ...rest,
+            startTime: new Date(startDateTime),
+            endTime: new Date(endDateTime),
+            cancelled: status === 'CANCELLED',
+        };
     }
 }

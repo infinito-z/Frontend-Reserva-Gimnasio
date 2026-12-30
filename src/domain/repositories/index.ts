@@ -7,91 +7,26 @@
  * la infraestructura provee la implementación.
  */
 
-import type { Booking, ClassSchedule, GymClass, DateRange, Space, CreateSpaceInput, SpaceType, HealthResponse, Gym, Account, Invitation, Membership, RegisterInput, Session } from '../models';
+import type { Account, Booking, CreateSpaceInput, DateRange, EnrollmentWithSession, Gym, HealthResponse, Invitation, Membership, RegisterInput, Schedule, Session, Space, SpaceSlot, SpaceType } from '../models';
 
-/** Datos para reservar. La API toma a la persona de la sesión. */
-export type NewBooking = Pick<Booking, 'scheduleId' | 'notes'>;
-
-/**
- * Contrato para el repositorio de reservas
- * Define todas las operaciones de persistencia relacionadas con reservas
- */
+/** Reservas de espacios de quien entró. */
 export interface IBookingRepository {
-    /**
-     * Crea una nueva reserva
-     * @param booking - Datos de la reserva a crear
-     * @param startDateTime - Fecha/hora de inicio (opcional)
-     * @param endDateTime - Fecha/hora de fin (opcional)
-     * @returns Promesa con la reserva creada
-     */
-    create(
-        booking: NewBooking,
-        startDateTime?: Date,
-        endDateTime?: Date
-    ): Promise<Booking>;
-
-    /**
-     * Obtiene una reserva por su ID
-     * @param id - ID de la reserva
-     */
-    getById(id: string): Promise<Booking | null>;
-
-    /**
-     * Obtiene las reservas de quien entró
-     */
+    create(slot: SpaceSlot, notes: string): Promise<void>;
     getMine(): Promise<Booking[]>;
-
-    /**
-     * Cancela una reserva existente
-     * @param bookingId - ID de la reserva a cancelar
-     */
-    cancel(bookingId: string): Promise<Booking>;
-
-    /**
-     * Actualiza una reserva
-     */
-    update(id: string, booking: Partial<Booking>): Promise<Booking>;
+    cancel(id: string): Promise<void>;
 }
 
-/**
- * Contrato para el repositorio de horarios de clases
- */
 export interface IScheduleRepository {
-    /**
-     * Obtiene horarios disponibles en un rango de fechas
-     * @param range - Rango de fechas a consultar
-     */
-    getAvailableSchedules(range: DateRange): Promise<ClassSchedule[]>;
-
-    /**
-     * Obtiene un horario específico por ID
-     */
-    getById(id: string): Promise<ClassSchedule | null>;
-
-    /**
-     * Actualiza la disponibilidad de un horario
-     */
-    updateAvailability(scheduleId: string, availableSpots: number): Promise<ClassSchedule>;
+    /** Fechas AAAA-MM-DD del gimnasio, ambas inclusive. */
+    get(from: string, to: string): Promise<Schedule>;
 }
 
-/**
- * Contrato para el repositorio de clases de gimnasio
- */
-export interface IClassRepository {
-    /**
-     * Obtiene todas las clases disponibles
-     */
-    getAll(): Promise<GymClass[]>;
-
-    /**
-     * Obtiene una clase por su ID
-     */
-    getById(id: string): Promise<GymClass | null>;
-
-    /**
-     * Busca clases por etiquetas (tags)
-     */
-    searchByTags(tags: string[]): Promise<GymClass[]>;
+/** Inscripciones a clases de quien entró. */
+export interface IEnrollmentRepository {
+    /** Sin cupos, queda en la lista de espera. */
+    enroll(sessionId: string): Promise<EnrollmentWithSession>;
+    getMine(): Promise<EnrollmentWithSession[]>;
+    cancel(id: string): Promise<void>;
 }
 
 /**
