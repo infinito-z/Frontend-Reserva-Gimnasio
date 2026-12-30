@@ -6,6 +6,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import { panelUrl } from '@infrastructure/http/panelUrl';
 import AccountBar from '../components/AccountBar.vue';
 import Calendar from '../components/Calendar.vue';
 import BookingForm from '../components/BookingForm.vue';
@@ -15,7 +16,8 @@ import { useClassStore } from '../stores/classStore';
 import { useHealthStore } from '../stores/healthStore';
 import type { ClassSchedule, Membership } from '@domain/models';
 
-defineProps<{ membership: Membership }>();
+const props = defineProps<{ membership: Membership }>();
+const managesGym = computed(() => props.membership.role === 'reception' || props.membership.role === 'admin');
 
 const classStore = useClassStore();
 const healthStore = useHealthStore();
@@ -74,6 +76,10 @@ onMounted(() => {
   <div class="min-h-screen bg-gradient-to-br from-primary-50 to-blue-100 py-8 px-4">
     <div class="max-w-7xl mx-auto">
       <AccountBar class="mb-6" :gym="membership.slug" />
+
+      <p v-if="managesGym" class="-mt-3 mb-6 text-right text-sm">
+        <a class="text-primary-700 underline" :href="panelUrl(membership.slug)" target="_blank" rel="noopener">Abrir panel del gimnasio</a>
+      </p>
 
       <!-- Header -->
       <header class="mb-8">

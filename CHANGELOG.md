@@ -11,6 +11,7 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Páginas para gimnasio no encontrado, enlace inválido y error de conexión.
 - Cuentas: entrar, registrarse, recuperar la contraseña, confirmar el correo y aceptar invitaciones. Si la sesión vence, vuelve a entrar y sigue donde estabas.
 - Unirse a un gimnasio, elegir entre los propios y ver el nombre de quien entró.
+- Enlace al panel del gimnasio para recepción y administración.
 
 ### Corregido
 
