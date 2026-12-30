@@ -3,7 +3,7 @@
  * ======================================================================================
  */
 
-import type { IBookingRepository } from '@domain/repositories';
+import type { IBookingRepository, NewBooking } from '@domain/repositories';
 import type { Booking } from '@domain/models';
 import { apiClient, ApiError } from '../http/apiClient';
 import { gymPath } from '../http/gymPath';
@@ -15,7 +15,7 @@ export class HttpBookingRepository implements IBookingRepository {
     }
 
     async create(
-        booking: Omit<Booking, 'id' | 'createdAt' | 'updatedAt'>,
+        booking: NewBooking,
         startDateTime?: Date,
         endDateTime?: Date
     ): Promise<Booking> {
@@ -24,7 +24,6 @@ export class HttpBookingRepository implements IBookingRepository {
 
             const createDTO: CreateBookingDTO = {
                 spaceId, // scheduleId -> spaceId en el backend
-                userId: booking.userId,
                 startDateTime: (startDateTime || new Date()).toISOString(),
                 endDateTime: (endDateTime || new Date(Date.now() + 3600000)).toISOString(),
                 notes: booking.notes,
@@ -51,9 +50,9 @@ export class HttpBookingRepository implements IBookingRepository {
         }
     }
 
-    async getByUserId(userId: string): Promise<Booking[]> {
+    async getMine(): Promise<Booking[]> {
         try {
-            const response = await apiClient.get<BookingDTO[]>(`${this.basePath}/user/${userId}`);
+            const response = await apiClient.get<BookingDTO[]>(`${this.basePath}/mine`);
             return BookingMapper.toDomainList(response.data);
         } catch (error) {
             throw error;

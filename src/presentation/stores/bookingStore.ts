@@ -53,12 +53,12 @@ export const useBookingStore = defineStore('booking', () => {
     /**
      * Obtiene todas las reservas del usuario actual
      */
-    async function fetchUserBookings(userId: string) {
+    async function fetchMyBookings() {
         loading.value = true;
         error.value = null;
 
         try {
-            bookings.value = await bookingService.getUserBookings(userId);
+            bookings.value = await bookingService.getMyBookings();
         } catch (err) {
             handleError(err);
         } finally {
@@ -88,13 +88,12 @@ export const useBookingStore = defineStore('booking', () => {
     /**
      * Crea una nueva reserva
      */
-    async function createBooking(userId: string, scheduleId: string, notes?: string) {
+    async function createBooking(scheduleId: string, notes?: string) {
         loading.value = true;
         error.value = null;
 
         try {
             const result = await bookingService.createBooking({
-                userId,
                 scheduleId,
                 notes,
             });
@@ -187,7 +186,7 @@ export const useBookingStore = defineStore('booking', () => {
         upcomingBookings,
         completedBookings,
         // Actions
-        fetchUserBookings,
+        fetchMyBookings,
         fetchBookingById,
         createBooking,
         cancelBooking,

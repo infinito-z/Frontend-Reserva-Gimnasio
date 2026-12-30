@@ -7,7 +7,10 @@
  * la infraestructura provee la implementación.
  */
 
-import type { Booking, ClassSchedule, GymClass, DateRange, Space, CreateSpaceInput, SpaceType, HealthResponse, Gym } from '../models';
+import type { Booking, ClassSchedule, GymClass, DateRange, Space, CreateSpaceInput, SpaceType, HealthResponse, Gym, Account, Invitation, Membership, RegisterInput, Session } from '../models';
+
+/** Datos para reservar. La API toma a la persona de la sesión. */
+export type NewBooking = Pick<Booking, 'scheduleId' | 'notes'>;
 
 /**
  * Contrato para el repositorio de reservas
@@ -22,7 +25,7 @@ export interface IBookingRepository {
      * @returns Promesa con la reserva creada
      */
     create(
-        booking: Omit<Booking, 'id' | 'createdAt' | 'updatedAt'>,
+        booking: NewBooking,
         startDateTime?: Date,
         endDateTime?: Date
     ): Promise<Booking>;
@@ -34,10 +37,9 @@ export interface IBookingRepository {
     getById(id: string): Promise<Booking | null>;
 
     /**
-     * Obtiene todas las reservas de un usuario
-     * @param userId - ID del usuario
+     * Obtiene las reservas de quien entró
      */
-    getByUserId(userId: string): Promise<Booking[]>;
+    getMine(): Promise<Booking[]>;
 
     /**
      * Cancela una reserva existente
@@ -105,6 +107,20 @@ export interface ISpaceRepository {
      * GET /Spaces/available
      */
     getAvailable(range: DateRange, type?: SpaceType): Promise<Space[]>;
+}
+
+export interface IAuthRepository {
+    register(input: RegisterInput): Promise<Session>;
+    login(email: string, password: string): Promise<Session>;
+    logout(): Promise<void>;
+    getAccount(): Promise<Account>;
+    verifyEmail(token: string): Promise<void>;
+    resendVerification(): Promise<void>;
+    forgotPassword(email: string): Promise<void>;
+    resetPassword(token: string, email: string, password: string): Promise<void>;
+    joinGym(slug: string): Promise<Membership>;
+    getInvitation(token: string): Promise<Invitation | null>;
+    acceptInvitation(token: string): Promise<Membership>;
 }
 
 export interface IGymRepository {

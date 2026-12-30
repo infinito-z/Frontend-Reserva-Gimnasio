@@ -13,7 +13,6 @@ import type { ClassSchedule } from '@domain/models';
 // Props
 const props = defineProps<{
   schedule: ClassSchedule;
-  userId: string;
 }>();
 
 // Emits
@@ -39,7 +38,6 @@ const notes = ref('');
 // Manejo del submit
 async function handleSubmit() {
   const booking = await createNewBooking(
-    props.userId,
     props.schedule.id,
     notes.value
   );

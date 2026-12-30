@@ -6,17 +6,18 @@
 
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue';
+import AccountBar from '../components/AccountBar.vue';
 import Calendar from '../components/Calendar.vue';
 import BookingForm from '../components/BookingForm.vue';
 import SpacesPanel from '../components/SpacesPanel.vue';
 import BookingsPanel from '../components/BookingsPanel.vue';
 import { useClassStore } from '../stores/classStore';
-import { useGymStore } from '../stores/gymStore';
 import { useHealthStore } from '../stores/healthStore';
-import type { ClassSchedule } from '@domain/models';
+import type { ClassSchedule, Membership } from '@domain/models';
+
+defineProps<{ membership: Membership }>();
 
 const classStore = useClassStore();
-const gymStore = useGymStore();
 const healthStore = useHealthStore();
 
 const selectedSchedule = ref<ClassSchedule | null>(null);
@@ -42,10 +43,6 @@ const healthPill = computed(() => {
 function refreshHealth() {
   healthStore.checkHealth();
 }
-
-// ID del usuario actual (en producción vendría de autenticación)
-// El backend .NET espera un GUID válido.
-const currentUserId = ref('00000000-0000-0000-0000-000000000001');
 
 function handleScheduleSelected(schedule: ClassSchedule) {
   selectedSchedule.value = schedule;
@@ -76,11 +73,13 @@ onMounted(() => {
 <template>
   <div class="min-h-screen bg-gradient-to-br from-primary-50 to-blue-100 py-8 px-4">
     <div class="max-w-7xl mx-auto">
+      <AccountBar class="mb-6" :gym="membership.slug" />
+
       <!-- Header -->
       <header class="mb-8">
         <div class="flex flex-col items-center text-center gap-3">
           <h1 class="text-4xl font-bold text-gray-800">
-            {{ gymStore.gym?.name }}
+            {{ membership.name }}
           </h1>
           <p class="text-gray-600">
             Selecciona un horario para reservar tu clase
@@ -124,6 +123,7 @@ onMounted(() => {
           Mis reservas
         </button>
         <button
+          v-if="membership.role === 'admin'"
           class="px-4 py-2 rounded-full text-sm font-semibold border"
           :class="activeTab === 'spaces' ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'"
           @click="activeTab = 'spaces'"
@@ -144,7 +144,6 @@ onMounted(() => {
           <BookingForm
             v-if="showBookingForm && selectedSchedule"
             :schedule="selectedSchedule"
-            :user-id="currentUserId"
             @booking-created="handleBookingCreated"
             @cancel="handleCancel"
           />
@@ -172,10 +171,10 @@ onMounted(() => {
       </div>
 
       <div v-else-if="activeTab === 'bookings'" class="max-w-4xl mx-auto">
-        <BookingsPanel :user-id="currentUserId" />
+        <BookingsPanel />
       </div>
 
-      <div v-else class="max-w-5xl mx-auto">
+      <div v-else-if="membership.role === 'admin'" class="max-w-5xl mx-auto">
         <SpacesPanel />
       </div>
     </div>

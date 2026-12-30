@@ -5,6 +5,7 @@
  * Este es un ADAPTADOR que implementa los detalles técnicos de comunicación.
  */
 
+import { getSessionToken } from './sessionToken';
 import axios, { type AxiosInstance, type AxiosError } from 'axios';
 
 /**
@@ -23,13 +24,19 @@ export const apiClient: AxiosInstance = axios.create({
     },
 });
 
+let sessionExpired: () => void = () => {};
+
+/** Define qué hacer cuando la API rechaza el token guardado. */
+export function onSessionExpired(callback: () => void): void {
+    sessionExpired = callback;
+}
+
 /**
  * Interceptor para agregar token de autenticación
  */
 apiClient.interceptors.request.use(
     (config) => {
-        // Aquí puedes agregar el token de autenticación
-        const token = localStorage.getItem('auth_token');
+        const token = getSessionToken();
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
@@ -114,14 +121,18 @@ apiClient.interceptors.response.use(
             );
         }
 
-        // BadRequest con { message } (muchos endpoints devuelven este formato)
-        if (error.response?.status === 400 && typeof anyData?.message === 'string') {
-            throw new ApiError(anyData.message, 400, undefined, error);
+        // La sesión venció o se cerró. Sin token no había sesión que cerrar.
+        if (error.response?.status === 401 && getSessionToken()) {
+            sessionExpired();
         }
 
-        // Error de autenticación (401)
-        if (error.response?.status === 401) {
-            // Aquí podrías redirigir al login o refrescar el token
+        // Los errores 4xx traen { message } con el motivo, escrito para mostrarse
+        const status = error.response?.status ?? 0;
+        if (status >= 400 && status < 500 && typeof anyData?.message === 'string') {
+            throw new ApiError(anyData.message, status, undefined, error);
+        }
+
+        if (status === 401) {
             throw new ApiError('No autorizado', 401, undefined, error);
         }
 

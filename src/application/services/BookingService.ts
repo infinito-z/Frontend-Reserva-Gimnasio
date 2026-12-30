@@ -21,7 +21,6 @@ import {
  * Se usa para transferir datos desde la capa de presentación
  */
 export interface CreateBookingDTO {
-    userId: string;
     scheduleId: string;
     notes?: string;
 }
@@ -82,9 +81,7 @@ export class BookingService {
 
             // 4. Crear la reserva con las fechas del horario seleccionado
             const booking = await this.bookingRepository.create({
-                userId: dto.userId,
                 scheduleId: dto.scheduleId,
-                status: 'PENDING',
                 notes: dto.notes
             }, schedule.startTime, schedule.endTime); // Pasar las fechas del schedule
 
@@ -148,10 +145,10 @@ export class BookingService {
     }
 
     /**
-     * CASO DE USO: Obtener reservas de un usuario
+     * CASO DE USO: Obtener las reservas de quien entró
      */
-    async getUserBookings(userId: string): Promise<Booking[]> {
-        return this.bookingRepository.getByUserId(userId);
+    async getMyBookings(): Promise<Booking[]> {
+        return this.bookingRepository.getMine();
     }
 
     /**

@@ -26,7 +26,7 @@ import type { Booking } from '@domain/models';
  * const { createNewBooking, isSubmitting, validationErrors, hasErrors } = useBooking();
  * 
  * const handleSubmit = async () => {
- *   const booking = await createNewBooking('user-123', 'schedule-456', 'Notas opcionales');
+ *   const booking = await createNewBooking('schedule-456', 'Notas opcionales');
  *   if (booking) {
  *     // Reserva exitosa
  *   }
@@ -46,7 +46,7 @@ export function useBooking() {
     /**
      * Errores de validación del backend .NET
      * Estructura: { campo: [errores] }
-     * Ejemplo: { "scheduleId": ["El horario no existe"], "userId": ["Usuario requerido"] }
+     * Ejemplo: { "scheduleId": ["El horario no existe"] }
      */
     const validationErrors = computed(() => {
         return bookingStore.error?.validationErrors || {};
@@ -91,13 +91,11 @@ export function useBooking() {
      * - BookingService maneja la lógica de negocio (validaciones, reglas)
      * - Repository maneja la comunicación HTTP
      * 
-     * @param userId - ID del usuario que hace la reserva
      * @param scheduleId - ID del horario a reservar
      * @param notes - Notas opcionales
      * @returns La reserva creada o null si hubo error
      */
     async function createNewBooking(
-        userId: string,
         scheduleId: string,
         notes?: string
     ): Promise<Booking | null> {
@@ -107,7 +105,7 @@ export function useBooking() {
         bookingStore.clearError();
 
         try {
-            const booking = await bookingStore.createBooking(userId, scheduleId, notes);
+            const booking = await bookingStore.createBooking(scheduleId, notes);
 
             if (booking) {
                 successMessage.value = '¡Reserva creada exitosamente!';
@@ -190,7 +188,7 @@ export function useBooking() {
  * const notes = ref('');
  * 
  * async function handleSubmit() {
- *   const booking = await createNewBooking('user-123', scheduleId.value, notes.value);
+ *   const booking = await createNewBooking(scheduleId.value, notes.value);
  *   
  *   if (booking) {
  *     // Éxito: resetear formulario, mostrar mensaje, etc.

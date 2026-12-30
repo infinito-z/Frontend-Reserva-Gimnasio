@@ -26,7 +26,6 @@ export interface BookingDTO {
  */
 export interface CreateBookingDTO {
     spaceId: string;
-    userId: string;
     startDateTime: string;
     endDateTime: string;
     notes?: string;

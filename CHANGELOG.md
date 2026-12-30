@@ -9,6 +9,8 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Pruebas con Vitest y CI que revisa tipos, pruebas y build.
 - Cada gimnasio tiene su dirección, `/g/{identificador}`, y su nombre aparece en el encabezado.
 - Páginas para gimnasio no encontrado, enlace inválido y error de conexión.
+- Cuentas: entrar, registrarse, recuperar la contraseña, confirmar el correo y aceptar invitaciones. Si la sesión vence, vuelve a entrar y sigue donde estabas.
+- Unirse a un gimnasio, elegir entre los propios y ver el nombre de quien entró.
 
 ### Corregido
 
@@ -19,3 +21,6 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - **Incompatible:** requiere el backend con rutas `/api/gyms/{gym}`.
 - axios actualizado por vulnerabilidades conocidas.
 - La API por defecto es el backend en Laravel, en `http://localhost:8000/api`.
+- **Incompatible:** las reservas son de quien entró; se retira el usuario fijo. Requiere el backend con sesiones.
+- "Espacios" solo aparece para administradores.
+- Los errores muestran el motivo que envía la API.

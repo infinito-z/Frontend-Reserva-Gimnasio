@@ -20,9 +20,9 @@ const requests: Record<string, () => Promise<unknown>> = {
     'consultar clase': () => new HttpClassRepository().getById('s1'),
     'horarios': () => new HttpScheduleRepository().getAvailableSchedules({ startDate: tomorrow, endDate: tomorrow }),
     'consultar horario': () => new HttpScheduleRepository().getById('s1'),
-    'crear reserva': () => new HttpBookingRepository().create({ userId: 'u1', scheduleId: 's1', status: 'PENDING' }, tomorrow, later),
+    'crear reserva': () => new HttpBookingRepository().create({ scheduleId: 's1' }, tomorrow, later),
     'consultar reserva': () => new HttpBookingRepository().getById('b1'),
-    'reservas del usuario': () => new HttpBookingRepository().getByUserId('u1'),
+    'reservas propias': () => new HttpBookingRepository().getMine(),
     'cancelar reserva': () => new HttpBookingRepository().cancel('b1'),
 };
 
@@ -36,7 +36,7 @@ describe('peticiones por gimnasio', () => {
         apiClient.defaults.adapter = async (config) => {
             const url = config.url ?? '';
             urls.push(url);
-            const isList = /\/(spaces|available|user\/u1)$/.test(url) && config.method === 'get';
+            const isList = /\/(spaces|available|mine)$/.test(url) && config.method === 'get';
             return { data: isList ? [] : item, status: 200, statusText: 'OK', headers: {}, config };
         };
     });

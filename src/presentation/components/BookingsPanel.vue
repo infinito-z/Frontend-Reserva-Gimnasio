@@ -2,10 +2,6 @@
 import { onMounted } from 'vue';
 import { useBookingStore } from '../stores/bookingStore';
 
-const props = defineProps<{
-  userId: string;
-}>();
-
 const bookingStore = useBookingStore();
 
 function fmt(d?: Date) {
@@ -14,7 +10,7 @@ function fmt(d?: Date) {
 }
 
 onMounted(() => {
-  bookingStore.fetchUserBookings(props.userId);
+  bookingStore.fetchMyBookings();
 });
 </script>
 
@@ -23,13 +19,12 @@ onMounted(() => {
     <div class="flex items-center justify-between mb-4">
       <div>
         <h2 class="text-xl font-bold text-gray-800">Mis reservas</h2>
-        <p class="text-xs text-gray-500">Usuario: {{ userId }}</p>
       </div>
 
       <button
         class="px-3 py-2 rounded-lg text-sm font-semibold bg-gray-50 border border-gray-200 hover:bg-gray-100"
         :disabled="bookingStore.loading"
-        @click="bookingStore.fetchUserBookings(userId)"
+        @click="bookingStore.fetchMyBookings()"
       >
         Recargar
       </button>

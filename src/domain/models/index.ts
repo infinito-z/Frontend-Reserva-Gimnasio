@@ -6,17 +6,43 @@
  * Representan los conceptos fundamentales del dominio de reservas de gimnasio.
  */
 
-/**
- * Modelo de dominio: Usuario
- * Representa un usuario del sistema (cliente que hace reservas)
- */
-export interface User {
-    id: string;
-    email: string;
+/** Rol de una persona en un gimnasio. */
+export type GymRole = 'member' | 'instructor' | 'reception' | 'admin';
+
+/** Gimnasio al que pertenece quien entró. */
+export interface Membership {
+    slug: string;
     name: string;
-    phone?: string;
-    membershipType: 'BASIC' | 'PREMIUM' | 'VIP';
-    createdAt: Date;
+    role: GymRole;
+    suspended: boolean;
+}
+
+/** Cuenta de quien entró. Es la misma en todos sus gimnasios. */
+export interface Account {
+    id: string;
+    name: string;
+    email: string;
+    emailVerified: boolean;
+    gyms: Membership[];
+}
+
+export interface Session {
+    token: string;
+    user: Account;
+}
+
+export interface RegisterInput {
+    name: string;
+    email: string;
+    password: string;
+}
+
+/** Invitación para trabajar en un gimnasio. */
+export interface Invitation {
+    gym: Gym;
+    email: string;
+    role: GymRole;
+    expiresAt: string;
 }
 
 /**

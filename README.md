@@ -46,6 +46,8 @@ Cada gimnasio tiene su propia dirección: `/g/{identificador}`. Con los datos de
 - `http://localhost:5173/g/gimnasio-central`
 - `http://localhost:5173/g/gimnasio-norte`
 
+Hay que entrar con una cuenta. El README del backend lista las de ejemplo, una por rol.
+
 Los repositorios HTTP arman sus rutas con `gymPath()`, que usa el gimnasio de la dirección.
 
 ## Scripts disponibles
