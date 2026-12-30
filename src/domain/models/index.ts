@@ -101,3 +101,13 @@ export interface HealthResponse {
     status: string;
     timestamp: Date;
 }
+
+
+/**
+ * Gimnasio de la plataforma
+ */
+export interface Gym {
+    slug: string; // identificador en la URL
+    name: string;
+    timezone: string; // zona horaria IANA
+}

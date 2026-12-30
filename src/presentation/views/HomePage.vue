@@ -11,10 +11,12 @@ import BookingForm from '../components/BookingForm.vue';
 import SpacesPanel from '../components/SpacesPanel.vue';
 import BookingsPanel from '../components/BookingsPanel.vue';
 import { useClassStore } from '../stores/classStore';
+import { useGymStore } from '../stores/gymStore';
 import { useHealthStore } from '../stores/healthStore';
 import type { ClassSchedule } from '@domain/models';
 
 const classStore = useClassStore();
+const gymStore = useGymStore();
 const healthStore = useHealthStore();
 
 const selectedSchedule = ref<ClassSchedule | null>(null);
@@ -78,7 +80,7 @@ onMounted(() => {
       <header class="mb-8">
         <div class="flex flex-col items-center text-center gap-3">
           <h1 class="text-4xl font-bold text-gray-800">
-            Sistema de Reservas de Gimnasio
+            {{ gymStore.gym?.name }}
           </h1>
           <p class="text-gray-600">
             Selecciona un horario para reservar tu clase

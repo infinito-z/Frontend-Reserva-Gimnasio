@@ -70,20 +70,8 @@
   - BookingForm muestra errores específicos por campo
 -->
 
-<script setup lang="ts">
-import HomePage from './presentation/views/HomePage.vue';
-</script>
-
 <template>
-  <div id="app">
-    <!-- 
-      COMPONENTE PRINCIPAL
-      ====================
-      En una aplicación real, aquí usarías Vue Router
-      para manejar múltiples vistas/páginas.
-    -->
-    <HomePage />
-  </div>
+  <RouterView />
 </template>
 
 <style>

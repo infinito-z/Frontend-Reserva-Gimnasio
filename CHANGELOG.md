@@ -7,6 +7,8 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 ### Agregado
 
 - Pruebas con Vitest y CI que revisa tipos, pruebas y build.
+- Cada gimnasio tiene su dirección, `/g/{identificador}`, y su nombre aparece en el encabezado.
+- Páginas para gimnasio no encontrado, enlace inválido y error de conexión.
 
 ### Corregido
 
@@ -14,4 +16,6 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 
 ### Cambiado
 
+- **Incompatible:** requiere el backend con rutas `/api/gyms/{gym}`.
+- axios actualizado por vulnerabilidades conocidas.
 - La API por defecto es el backend en Laravel, en `http://localhost:8000/api`.

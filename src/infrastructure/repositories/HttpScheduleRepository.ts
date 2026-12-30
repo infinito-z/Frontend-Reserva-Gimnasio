@@ -6,10 +6,13 @@
 import type { IScheduleRepository } from '@domain/repositories';
 import type { ClassSchedule, DateRange } from '@domain/models';
 import { apiClient, ApiError } from '../http/apiClient';
+import { gymPath } from '../http/gymPath';
 import { SpaceMapper, type SpaceDTO } from '../mappers';
 
 export class HttpScheduleRepository implements IScheduleRepository {
-    private readonly basePath = '/Spaces';
+    private get basePath(): string {
+        return gymPath('/spaces');
+    }
 
     async getAvailableSchedules(range: DateRange): Promise<ClassSchedule[]> {
         try {

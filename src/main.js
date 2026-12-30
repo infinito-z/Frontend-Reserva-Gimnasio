@@ -8,6 +8,7 @@
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import App from './App.vue';
+import { router } from '@presentation/router';
 import './assets/main.css'; // Importar Tailwind CSS
 
 const app = createApp(App);
@@ -15,6 +16,9 @@ const app = createApp(App);
 // Configurar Pinia (gestión de estado)
 const pinia = createPinia();
 app.use(pinia);
+
+// Configurar las rutas
+app.use(router);
 
 // Montar la aplicación
 app.mount('#app');

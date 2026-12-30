@@ -6,10 +6,13 @@
 import type { IBookingRepository } from '@domain/repositories';
 import type { Booking } from '@domain/models';
 import { apiClient, ApiError } from '../http/apiClient';
+import { gymPath } from '../http/gymPath';
 import { BookingMapper, type BookingDTO, type CreateBookingDTO } from '../mappers';
 
 export class HttpBookingRepository implements IBookingRepository {
-    private readonly basePath = '/Bookings'; // Cambiado para coincidir con el backend
+    private get basePath(): string {
+        return gymPath('/bookings');
+    }
 
     async create(
         booking: Omit<Booking, 'id' | 'createdAt' | 'updatedAt'>,

@@ -7,7 +7,7 @@
  * la infraestructura provee la implementación.
  */
 
-import type { Booking, ClassSchedule, GymClass, DateRange, Space, CreateSpaceInput, SpaceType, HealthResponse } from '../models';
+import type { Booking, ClassSchedule, GymClass, DateRange, Space, CreateSpaceInput, SpaceType, HealthResponse, Gym } from '../models';
 
 /**
  * Contrato para el repositorio de reservas
@@ -105,6 +105,10 @@ export interface ISpaceRepository {
      * GET /Spaces/available
      */
     getAvailable(range: DateRange, type?: SpaceType): Promise<Space[]>;
+}
+
+export interface IGymRepository {
+    getBySlug(slug: string): Promise<Gym | null>;
 }
 
 export interface IHealthRepository {

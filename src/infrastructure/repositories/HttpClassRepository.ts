@@ -6,10 +6,13 @@
 import type { IClassRepository } from '@domain/repositories';
 import type { GymClass } from '@domain/models';
 import { apiClient, ApiError } from '../http/apiClient';
+import { gymPath } from '../http/gymPath';
 import { SpaceMapper, type SpaceDTO } from '../mappers';
 
 export class HttpClassRepository implements IClassRepository {
-    private readonly basePath = '/Spaces';
+    private get basePath(): string {
+        return gymPath('/spaces');
+    }
 
     async getAll(): Promise<GymClass[]> {
         try {

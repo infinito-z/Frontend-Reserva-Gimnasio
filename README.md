@@ -7,6 +7,7 @@ Este proyecto es el **frontend** del sistema de reservas: una interfaz para cons
 - Vue 3
 - Vite
 - Pinia
+- Vue Router
 - Axios
 - Tailwind CSS
 
@@ -37,6 +38,15 @@ VITE_API_BASE_URL=http://localhost:8000/api
 npm install
 npm run dev
 ```
+
+## Gimnasios
+
+Cada gimnasio tiene su propia dirección: `/g/{identificador}`. Con los datos de ejemplo del backend:
+
+- `http://localhost:5173/g/gimnasio-central`
+- `http://localhost:5173/g/gimnasio-norte`
+
+Los repositorios HTTP arman sus rutas con `gymPath()`, que usa el gimnasio de la dirección.
 
 ## Scripts disponibles
 

@@ -6,6 +6,7 @@
 import type { ISpaceRepository } from '@domain/repositories';
 import type { CreateSpaceInput, DateRange, Space, SpaceType } from '@domain/models';
 import { apiClient, ApiError } from '../http/apiClient';
+import { gymPath } from '../http/gymPath';
 import { SpaceMapper, type SpaceDTO } from '../mappers';
 
 type CreateSpaceDTO = {
@@ -16,7 +17,9 @@ type CreateSpaceDTO = {
 };
 
 export class HttpSpaceRepository implements ISpaceRepository {
-    private readonly basePath = '/Spaces';
+    private get basePath(): string {
+        return gymPath('/spaces');
+    }
 
     async getAll(): Promise<Space[]> {
         const response = await apiClient.get<SpaceDTO[]>(this.basePath);
