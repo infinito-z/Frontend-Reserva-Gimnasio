@@ -92,7 +92,7 @@ export class HttpScheduleRepository implements IScheduleRepository {
         }
     }
 
-    async updateAvailability(scheduleId: string, availableSpots: number): Promise<ClassSchedule> {
+    async updateAvailability(scheduleId: string, _availableSpots: number): Promise<ClassSchedule> {
         try {
             // El backend no tiene este endpoint, por ahora solo devolvemos el schedule
             const schedule = await this.getById(scheduleId);

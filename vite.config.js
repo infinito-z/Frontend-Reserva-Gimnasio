@@ -9,6 +9,10 @@ export default defineConfig(({ mode }) => ({
     vue(),
     mode === 'development' ? VueDevTools() : undefined,
   ].filter(Boolean),
+  test: {
+    // La zona del negocio: detecta errores de fecha que en UTC no se notan.
+    env: { TZ: 'America/Lima' },
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

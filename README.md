@@ -43,6 +43,8 @@ npm run dev
 - `npm run dev` — desarrollo (hot reload)
 - `npm run build` — build de producción
 - `npm run preview` — levantar una previsualización del build
+- `npm run type-check` — revisar los tipos
+- `npm test` — ejecutar las pruebas
 
 ## Qué valida la pantalla principal
 

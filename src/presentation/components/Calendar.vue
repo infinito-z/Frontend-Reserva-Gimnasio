@@ -8,6 +8,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useClassStore } from '../stores/classStore';
+import { toLocalDateKey } from '../utils/date';
 import type { ClassSchedule } from '@domain/models';
 
 const slotHours = [9, 11, 14, 16, 18, 20];
@@ -29,14 +30,6 @@ const classStore = useClassStore();
 const currentDate = ref(props.selectedDate || new Date());
 const selectedSchedule = ref<ClassSchedule | null>(null);
 const openGroups = ref<Record<string, boolean>>({});
-
-// Clave del día en hora local. Con toISOString() el día cambia antes de medianoche
-// en zonas detrás de UTC: en Perú, a las 19:00.
-function toLocalDateKey(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${date.getFullYear()}-${month}-${day}`;
-}
 
 // Computed: días de la semana actual
 const weekDays = computed(() => {

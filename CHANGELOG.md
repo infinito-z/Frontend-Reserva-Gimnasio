@@ -4,6 +4,10 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 
 ## [Sin publicar]
 
+### Agregado
+
+- Pruebas con Vitest y CI que revisa tipos, pruebas y build.
+
 ### Corregido
 
 - El calendario mostraba los horarios del día siguiente en cada columna desde las 19:00 en Perú.
