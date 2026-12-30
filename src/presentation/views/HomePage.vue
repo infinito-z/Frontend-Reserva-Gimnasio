@@ -12,10 +12,11 @@ import ClassCalendar from '../components/ClassCalendar.vue';
 import SpaceCalendar from '../components/SpaceCalendar.vue';
 import SpacesPanel from '../components/SpacesPanel.vue';
 import BookingsPanel from '../components/BookingsPanel.vue';
+import MembershipNotice from '../components/MembershipNotice.vue';
 import { useHealthStore } from '../stores/healthStore';
-import type { Membership } from '@domain/models';
+import type { GymAccess } from '@domain/models';
 
-const props = defineProps<{ membership: Membership; timeZone: string }>();
+const props = defineProps<{ membership: GymAccess; timeZone: string }>();
 const managesGym = computed(() => props.membership.role === 'reception' || props.membership.role === 'admin');
 
 const healthStore = useHealthStore();
@@ -92,6 +93,9 @@ onMounted(refreshHealth);
           </p>
         </div>
       </header>
+
+      <!-- El personal reserva sin membresía. -->
+      <MembershipNotice v-if="membership.role === 'member'" class="mb-6" :time-zone="timeZone" />
 
       <!-- Tabs -->
       <div class="flex flex-wrap gap-2 justify-center mb-6">

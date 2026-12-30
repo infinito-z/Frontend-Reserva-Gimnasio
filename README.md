@@ -59,6 +59,10 @@ La semana completa llega en una petición, `GET /schedule`: clases, inscripcione
 
 Las fechas se muestran en la zona horaria del gimnasio, no en la del navegador. Usa siempre `presentation/utils/gymTime.ts` para darles formato.
 
+## Membresías
+
+Un socio ve si su membresía está vigente, congelada o vencida, y los planes a la venta cuando le toca pagar. El pago se registra en recepción, desde el panel del backend. `domain/membership.ts` decide qué mostrar; si se puede reservar lo decide siempre la API.
+
 ## Scripts disponibles
 
 - `npm run dev` — desarrollo (hot reload)

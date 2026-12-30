@@ -14,6 +14,7 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Enlace al panel del gimnasio para recepción y administración.
 - Calendario de clases con instructor, espacio, cupos y lista de espera: inscribirse, esperar un cupo y cancelar.
 - "Mis reservas" reúne clases y espacios por fecha, con nombres y estados legibles.
+- Los socios ven si su membresía está vigente, por vencer, congelada o vencida, y los planes cuando les toca pagar.
 
 ### Corregido
 
@@ -32,3 +33,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - **Incompatible:** requiere el backend con clases. El calendario carga la semana en una petición en lugar de 42.
 - La reserva de un espacio completo tiene su propia pestaña. La semana empieza el lunes.
 - Cancelar pide confirmación.
+- **Incompatible:** requiere el backend con membresías.

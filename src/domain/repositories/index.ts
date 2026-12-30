@@ -7,7 +7,7 @@
  * la infraestructura provee la implementación.
  */
 
-import type { Account, Booking, CreateSpaceInput, DateRange, EnrollmentWithSession, Gym, HealthResponse, Invitation, Membership, RegisterInput, Schedule, Session, Space, SpaceSlot, SpaceType } from '../models';
+import type { Account, Booking, CreateSpaceInput, DateRange, EnrollmentWithSession, Gym, HealthResponse, Invitation, GymAccess, Membership, MembershipPlan, RegisterInput, Schedule, Session, Space, SpaceSlot, SpaceType } from '../models';
 
 /** Reservas de espacios de quien entró. */
 export interface IBookingRepository {
@@ -44,6 +44,12 @@ export interface ISpaceRepository {
     getAvailable(range: DateRange, type?: SpaceType): Promise<Space[]>;
 }
 
+export interface IMembershipRepository {
+    /** Las de quien entró, de la más reciente a la más antigua. */
+    getMine(): Promise<Membership[]>;
+    getPlans(): Promise<MembershipPlan[]>;
+}
+
 export interface IAuthRepository {
     register(input: RegisterInput): Promise<Session>;
     login(email: string, password: string): Promise<Session>;
@@ -53,9 +59,9 @@ export interface IAuthRepository {
     resendVerification(): Promise<void>;
     forgotPassword(email: string): Promise<void>;
     resetPassword(token: string, email: string, password: string): Promise<void>;
-    joinGym(slug: string): Promise<Membership>;
+    joinGym(slug: string): Promise<GymAccess>;
     getInvitation(token: string): Promise<Invitation | null>;
-    acceptInvitation(token: string): Promise<Membership>;
+    acceptInvitation(token: string): Promise<GymAccess>;
 }
 
 export interface IGymRepository {

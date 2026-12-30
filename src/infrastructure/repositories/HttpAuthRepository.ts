@@ -1,5 +1,5 @@
 import type { IAuthRepository } from '@domain/repositories';
-import type { Account, Invitation, Membership, RegisterInput, Session } from '@domain/models';
+import type { Account, Invitation, GymAccess, RegisterInput, Session } from '@domain/models';
 import { apiClient, ApiError } from '../http/apiClient';
 
 export class HttpAuthRepository implements IAuthRepository {
@@ -35,8 +35,8 @@ export class HttpAuthRepository implements IAuthRepository {
         await apiClient.post('/auth/reset-password', { token, email, password });
     }
 
-    async joinGym(slug: string): Promise<Membership> {
-        return (await apiClient.post<Membership>(`/gyms/${encodeURIComponent(slug)}/join`)).data;
+    async joinGym(slug: string): Promise<GymAccess> {
+        return (await apiClient.post<GymAccess>(`/gyms/${encodeURIComponent(slug)}/join`)).data;
     }
 
     async getInvitation(token: string): Promise<Invitation | null> {
@@ -48,7 +48,7 @@ export class HttpAuthRepository implements IAuthRepository {
         }
     }
 
-    async acceptInvitation(token: string): Promise<Membership> {
-        return (await apiClient.post<Membership>(`/invitations/${encodeURIComponent(token)}/accept`)).data;
+    async acceptInvitation(token: string): Promise<GymAccess> {
+        return (await apiClient.post<GymAccess>(`/invitations/${encodeURIComponent(token)}/accept`)).data;
     }
 }

@@ -10,7 +10,7 @@
 export type GymRole = 'member' | 'instructor' | 'reception' | 'admin';
 
 /** Gimnasio al que pertenece quien entró. */
-export interface Membership {
+export interface GymAccess {
     slug: string;
     name: string;
     role: GymRole;
@@ -23,7 +23,7 @@ export interface Account {
     name: string;
     email: string;
     emailVerified: boolean;
-    gyms: Membership[];
+    gyms: GymAccess[];
 }
 
 export interface Session {
@@ -46,6 +46,29 @@ export interface Invitation {
 }
 
 export type Difficulty = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+
+/** Período pagado. Las fechas son días del gimnasio, AAAA-MM-DD, ambos inclusive. */
+export interface Membership {
+    id: string;
+    planName: string;
+    status: 'UPCOMING' | 'ACTIVE' | 'FROZEN' | 'EXPIRED' | 'CANCELLED';
+    startsOn: string;
+    endsOn: string;
+    /** Clases y espacios por semana. Vacío: sin límite. */
+    weeklyLimit: number | null;
+    /** Congelamiento en curso o programado. */
+    freeze: { startsOn: string; endsOn: string } | null;
+}
+
+/** Plan a la venta en un gimnasio. */
+export interface MembershipPlan {
+    id: string;
+    name: string;
+    priceCents: number;
+    durationCount: number;
+    durationUnit: 'DAY' | 'MONTH';
+    weeklyLimit: number | null;
+}
 
 /** Una clase en una fecha concreta. */
 export interface ClassSession {
